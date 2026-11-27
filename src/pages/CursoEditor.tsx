@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Aula, Curso, Modulo } from '@/lib/membros'
@@ -8,6 +8,7 @@ import { Carregando, Erro, Pilula } from '@/components/ui'
 export default function CursoEditor() {
   const { id } = useParams()
   const qc = useQueryClient()
+  const nav = useNavigate()
   const [aulaAberta, setAulaAberta] = useState<string | null>(null)
   const { data, isLoading, error } = useQuery({
     queryKey: ['curso', id],
@@ -36,6 +37,27 @@ export default function CursoEditor() {
     const { data: a } = await supabase.from('aulas').insert({ modulo_id: m.id, titulo: 'Nova aula', ordem: n, video_tipo: 'url' }).select('id').single()
     recarregar(); if (a) setAulaAberta(a.id)
   }
+  async function apagarCurso() {
+    const { count } = await supabase.from('matriculas').select('id', { count: 'exact', head: true }).eq('curso_id', id!)
+    if (!window.confirm(`Apagar o curso "${data!.curso.titulo}" com ${data!.modulos.length} módulos e ${data!.aulas.length} aulas?\n\n${count ?? 0} alunos matriculados perdem o acesso e o progresso deste curso. Não dá para desfazer.`)) return
+    const { error } = await supabase.from('cursos').delete().eq('id', id!)
+    if (error) { window.alert(`Não foi possível apagar: ${error.message}`); return }
+    qc.invalidateQueries(); nav('/membros')
+  }
+  async function apagarModulo(m: Modulo) {
+    const n = data!.aulas.filter(a => a.modulo_id === m.id).length
+    if (!window.confirm(`Apagar o módulo "${m.titulo}"${n ? ` e as ${n} aulas dele` : ''}?\n\nO progresso dos alunos nessas aulas também é apagado. Não dá para desfazer.`)) return
+    const { error } = await supabase.from('modulos').delete().eq('id', m.id)
+    if (error) { window.alert(`Não foi possível apagar: ${error.message}`); return }
+    recarregar()
+  }
+  async function apagarAula(a: Aula) {
+    if (!window.confirm(`Apagar a aula "${a.titulo}"?\n\nO progresso dos alunos nela também é apagado. Não dá para desfazer.`)) return
+    const { error } = await supabase.from('aulas').delete().eq('id', a.id)
+    if (error) { window.alert(`Não foi possível apagar: ${error.message}`); return }
+    if (aulaAberta === a.id) setAulaAberta(null)
+    recarregar()
+  }
   async function salvarAula(a: Aula, campos: Partial<Aula>) { await supabase.from('aulas').update(campos).eq('id', a.id); recarregar() }
   async function mover(a: Aula, dir: -1 | 1) {
     const irmas = data!.aulas.filter(x => x.modulo_id === a.modulo_id).sort((x, y) => x.ordem - y.ordem)
@@ -63,6 +85,7 @@ export default function CursoEditor() {
         </div>
         <div className="flex flex-col gap-2">
           <button className="btn-secundario" onClick={() => salvarCurso({ publicado: !curso.publicado })}>{curso.publicado ? 'Despublicar' : 'Publicar'}</button>
+          <button className="text-[13px] text-ruim-texto hover:underline" onClick={apagarCurso}>Apagar curso</button>
           <label className="flex flex-col gap-1"><span className="rotulo">Categoria</span>
             <input id="c-cat" className="campo" defaultValue={curso.categoria ?? ''} onBlur={e => salvarCurso({ categoria: e.target.value || null })} /></label>
         </div>
@@ -78,6 +101,7 @@ export default function CursoEditor() {
                 <input id={`mod-${m.id}`} defaultValue={m.titulo} onBlur={e => renomearModulo(m, e.target.value)}
                   className="flex-1 rounded-md border border-transparent p-1 text-base font-bold outline-none hover:border-linha focus:border-tinta" />
                 <span className="text-[13px] text-cinza">{aulas.length} aulas</span>
+                <button className="text-[13px] text-cinza hover:text-ruim-texto" onClick={() => apagarModulo(m)}>Apagar módulo</button>
               </div>
               {aulas.map((a, i) => (
                 <div key={a.id} className="border-t border-[#F0EEE9]">
@@ -87,6 +111,7 @@ export default function CursoEditor() {
                     {a.video_tipo === 'pdf' ? <Pilula>PDF</Pilula> : a.video_url ? <Pilula tom="bom">Vídeo</Pilula> : <Pilula tom="alerta">Sem conteúdo</Pilula>}
                     <button aria-label="Subir aula" className="px-1 text-cinza hover:text-tinta" onClick={() => mover(a, -1)}>↑</button>
                     <button aria-label="Descer aula" className="px-1 text-cinza hover:text-tinta" onClick={() => mover(a, 1)}>↓</button>
+                    <button aria-label={`Apagar aula ${a.titulo}`} title="Apagar aula" className="px-1 text-cinza hover:text-ruim-texto" onClick={() => apagarAula(a)}>✕</button>
                   </div>
                   {aulaAberta === a.id && (
                     <div className="grid grid-cols-1 gap-3 bg-bandeja p-3 md:grid-cols-2">
