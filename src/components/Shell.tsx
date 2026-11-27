@@ -131,9 +131,6 @@ export default function Shell() {
             <span className="text-[13px] text-cinza">Método Mário Santana</span>
             <Icone nome="seta" tamanho={14} className="text-[#C9C6BD]" />
             <span className="text-[13px] font-semibold">{TITULOS[secao] ?? 'Painel'}</span>
-            <div className="ml-auto flex items-center gap-2">
-              <Link to="/tarefas" className="btn-primario h-9 px-3 text-[13px]"><Icone nome="mais" tamanho={16} /><span className="hidden sm:inline">Nova tarefa</span></Link>
-            </div>
           </div>
           <main key={loc.pathname} className="entrar flex min-w-0 flex-1 flex-col gap-7 p-4 sm:p-6 lg:px-8 lg:py-7">
             <Outlet />
