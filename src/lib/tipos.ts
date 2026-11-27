@@ -1,6 +1,6 @@
 export type Papel = 'admin' | 'mentor' | 'equipe' | 'mentorado' | 'aluno'
 export type StatusTarefa = 'a_fazer' | 'em_andamento' | 'em_revisao' | 'aguardando' | 'concluida'
-export type Prioridade = 'baixa' | 'media' | 'alta'
+export type Prioridade = 'baixa' | 'media' | 'alta' | 'urgente'
 export type EtapaLead = 'novo' | 'diagnostico' | 'call' | 'proposta' | 'fechado' | 'perdido'
 
 export interface Perfil { id: string; nome: string; email: string | null; cor: string | null }
@@ -9,8 +9,13 @@ export interface Frente { id: string; nome: string; slug: string; cor: string; o
 export interface Tarefa {
   id: string; frente_id: string | null; titulo: string; descricao: string | null; status: StatusTarefa
   prioridade: Prioridade; responsavel_id: string | null; prazo: string | null; ordem: number
-  origem_tipo: string | null; origem_id: string | null; concluida_em: string | null; criado_em: string
-  tarefa_checklist?: { id: string; feito: boolean }[]
+  origem_tipo: string | null; origem_id: string | null; concluida_em: string | null; criado_em: string; atualizado_em?: string
+  criado_por?: string | null; corresponsaveis: string[]; tags: string[]; mentorado_id: string | null
+  recorrente: boolean; recorrencia_freq: 'diaria' | 'semanal' | 'mensal' | null; recorrencia_intervalo: number; recorrencia_dias: number[] | null
+  recorrencia_dia_mes: number | null; recorrencia_fim: string | null; recorrencia_max: number | null; recorrencia_serie: string | null; recorrencia_n: number
+  arquivada_em: string | null
+  tarefa_checklist?: { id: string; feito: boolean; texto?: string }[]
+  tarefa_comentarios?: { id: string }[]
 }
 export interface ItemChecklist { id: string; tarefa_id: string; texto: string; feito: boolean; ordem: number }
 export interface Comentario { id: string; tarefa_id: string; autor_id: string | null; texto: string; criado_em: string }

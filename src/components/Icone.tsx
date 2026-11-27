@@ -8,6 +8,7 @@ const P: Record<string, string> = {
   membros: 'M3 5h18v12H3zM10 9l5 3-5 3zM8 21h8',
   equipe: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   leads: 'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v6h-4z',
+  repetir: 'M4 12a8 8 0 0 1 13.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.7L4 16M4 20v-4h4',
   funil: 'M3 4h18l-7 8v6l-4 2v-8z',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   fechar: 'M6 6l12 12M18 6 6 18',
