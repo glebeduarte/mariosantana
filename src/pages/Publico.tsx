@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { SECOES, type Pergunta, type Resposta } from '@/lib/diagnostico'
 
@@ -51,7 +52,7 @@ const Q: { id: string; rotulo: string; texto: string; ops: Op[]; desq?: string[]
     desq: ['d'], msg: 'Entendemos. Este processo exige dedicação real para funcionar. Quando sua agenda permitir, estamos aqui.' },
 ]
 
-export function Qualificacao() {
+export function Qualificacao({ funilId, origem = 'qualificacao' }: { funilId?: string; origem?: string }) {
   const [i, setI] = useState(0)
   const [resp, setResp] = useState<Record<string, string>>({})
   const [dados, setDados] = useState({ nome: '', esp: '', tel: '', email: '', cidade: '' })
@@ -73,9 +74,10 @@ export function Qualificacao() {
     const respostas = Object.fromEntries(Q.map(q => [q.texto, q.ops.find(o => o.v === resp[q.id])?.t ?? '-']))
     await supabase.from('leads').insert({
       nome: dados.nome.trim(), email: dados.email.trim().toLowerCase(), telefone: dados.tel.trim(), cidade: dados.cidade.trim(),
-      especialidade: dados.esp.trim() || null, origem: 'qualificacao', pontuacao: pontos, qualificado: ok, etapa: 'novo',
+      especialidade: dados.esp.trim() || null, origem, funil_id: funilId ?? null, pontuacao: pontos, qualificado: ok, etapa: 'novo',
+      temperatura: ok ? (pontos >= 14 ? 'quente' : 'morno') : 'frio',
       motivo_desqualificacao: ok ? null : `Pontuação ${pontos} abaixo de ${LIMIAR}`,
-      notas: Object.entries(respostas).map(([p, r]) => `${p}\n→ ${r}`).join('\n\n'),
+      respostas: Q.map(q => ({ pergunta: q.texto, resposta: q.ops.find(o => o.v === resp[q.id])?.t ?? '-', pontos: q.ops.find(o => o.v === resp[q.id])?.s ?? 0 })),
     })
     setEnviando(false)
     setFim({ tipo: ok ? 'ok' : 'baixo' })
@@ -167,7 +169,7 @@ function CampoPergunta({ p, v, mudar }: { p: Pergunta; v: Resposta | undefined; 
 
 const preenchida = (v: Resposta | undefined) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)
 
-export function Diagnostico() {
+export function Diagnostico({ funilId, origem = 'diagnostico' }: { funilId?: string; origem?: string }) {
   const [passo, setPasso] = useState(0) // 0 dados, 1..7 seções, 8 revisão, 9 enviado
   const [dados, setDados] = useState({ nome: '', email: '', cidade: '', especialidade: '', anos: '' })
   const [resp, setResp] = useState<Record<string, Resposta>>({})
@@ -190,7 +192,7 @@ export function Diagnostico() {
     const leadId = crypto.randomUUID()
     const l = await supabase.from('leads').insert({
       id: leadId, nome: dados.nome.trim(), email: dados.email.trim().toLowerCase(), cidade: dados.cidade.trim() || null,
-      especialidade: dados.especialidade.trim() || null, origem: 'diagnostico', etapa: 'novo',
+      especialidade: dados.especialidade.trim() || null, origem, funil_id: funilId ?? null, etapa: 'novo',
       notas: dados.anos ? `Anos de formado: ${dados.anos}` : null,
     })
     const d = await supabase.from('diagnosticos').insert({
@@ -245,4 +247,30 @@ export function Diagnostico() {
       </div>}
     </Moldura>
   )
+}
+
+/** Abre o funil pelo endereço público. Se estiver desligado em Comercial > Funis, mostra aviso. */
+export function PaginaFunil({ slug }: { slug: string }) {
+  const [estado, setEstado] = useState<'carregando' | 'fora' | { id: string; tipo: string; slug: string }>('carregando')
+  useEffect(() => {
+    supabase.from('funis').select('id,tipo,slug,ativo').eq('slug', slug).maybeSingle().then(({ data }) => {
+      setEstado(data && data.ativo ? { id: data.id, tipo: data.tipo, slug: data.slug } : 'fora')
+    })
+  }, [slug])
+  if (estado === 'carregando') return <div className="min-h-screen bg-[#0E0D0B]" />
+  if (estado === 'fora') return (
+    <Moldura pct={0} rotulo="">
+      <div className={`${cartao} text-center`}>
+        <h1 className="font-marca text-[30px] font-semibold">Esta página não está disponível agora.</h1>
+        <p className="mx-auto mt-3 max-w-md text-white/70">Se você recebeu este link de alguém da equipe do Dr. Mário, chame no WhatsApp para receber o endereço atualizado.</p>
+        <button className="mt-6 rounded-xl px-7 py-3 text-[14px] ring-1 ring-[#C9A453]/40 hover:bg-white/5" onClick={() => window.open(WHATS + encodeURIComponent('Olá, tentei acessar uma página do Método Mário Santana e ela não abriu.'), '_blank')}>Falar no WhatsApp</button>
+      </div>
+    </Moldura>
+  )
+  return estado.tipo === 'diagnostico' ? <Diagnostico funilId={estado.id} origem={estado.slug} /> : <Qualificacao funilId={estado.id} origem={estado.slug} />
+}
+
+export function FunilPorEndereco() {
+  const { slug } = useParams()
+  return <PaginaFunil slug={slug ?? ''} />
 }

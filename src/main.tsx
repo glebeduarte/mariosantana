@@ -18,7 +18,8 @@ import CursoEditor from './pages/CursoEditor'
 import Equipe from './pages/Equipe'
 import AreaAluno from './pages/AreaAluno'
 import VitrinePrevia from './pages/VitrinePrevia'
-import { Qualificacao, Diagnostico } from './pages/Publico'
+import { PaginaFunil, FunilPorEndereco } from './pages/Publico'
+import Funis from './pages/Funis'
 import DiagnosticoLeitura from './pages/DiagnosticoLeitura'
 import { Reunioes, Documentos } from './pages/Registros'
 import { Carregando } from './components/ui'
@@ -48,6 +49,7 @@ function Portao() {
         <Route path="mentorados" element={<Mentorados />} />
         <Route path="mentorados/:id" element={<Jornada />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="funis" element={<Funis />} />
         <Route path="diagnosticos/:id" element={<DiagnosticoLeitura />} />
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="agenda" element={<EmBreve secao="agenda" />} />
@@ -68,8 +70,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <Routes>
-          <Route path="/qualificacao" element={<Qualificacao />} />
-          <Route path="/diagnostico" element={<Diagnostico />} />
+          <Route path="/qualificacao" element={<PaginaFunil slug="qualificacao" />} />
+          <Route path="/f/:slug" element={<FunilPorEndereco />} />
+          <Route path="/diagnostico" element={<PaginaFunil slug="diagnostico" />} />
           <Route path="/*" element={<AuthProvider><Portao /></AuthProvider>} />
         </Routes>
       </BrowserRouter>

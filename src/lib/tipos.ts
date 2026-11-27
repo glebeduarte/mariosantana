@@ -34,4 +34,7 @@ export interface Lead {
   origem: string | null; pontuacao: number | null; qualificado: boolean | null; motivo_desqualificacao: string | null
   etapa: EtapaLead; responsavel_id: string | null; proxima_acao: string | null; proxima_acao_em: string | null
   notas: string | null; criado_em: string
+  funil_id: string | null; instagram: string | null; temperatura: 'frio' | 'morno' | 'quente' | null; valor_estimado: number | null
+  respostas: { pergunta: string; resposta: string; pontos?: number }[] | null; motivo_perda: string | null; ultimo_contato_em: string | null
 }
+export interface Funil { id: string; slug: string; nome: string; tipo: 'qualificacao' | 'diagnostico'; descricao: string | null; ativo: boolean; criado_em: string }

@@ -54,3 +54,6 @@ body { @apply bg-chao text-tinta font-sans text-sm antialiased; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@keyframes entrar-lado { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { [class*="entrar-lado"] { animation: none !important } }

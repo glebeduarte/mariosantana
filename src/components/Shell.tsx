@@ -26,13 +26,14 @@ const GRUPOS: { nome: string; itens: Item[] }[] = [
   ] },
   { nome: 'Comercial', itens: [
     { to: '/leads', nome: 'Leads', icone: 'leads', conta: 'leads' },
+    { to: '/funis', nome: 'Funis', icone: 'funil' },
     { to: '/financeiro', nome: 'Financeiro', icone: 'financeiro', conta: 'parcelas' },
   ] },
 ]
 
 const TITULOS: Record<string, string> = {
   '': 'Início', tarefas: 'Tarefas', agenda: 'Agenda', reunioes: 'Reuniões', documentos: 'Documentos', mentorados: 'Mentorados',
-  membros: 'Área de membros', leads: 'Leads', financeiro: 'Financeiro', equipe: 'Equipe e acessos',
+  membros: 'Área de membros', leads: 'Leads', funis: 'Funis', financeiro: 'Financeiro', equipe: 'Equipe e acessos',
 }
 
 function useContagens() {
