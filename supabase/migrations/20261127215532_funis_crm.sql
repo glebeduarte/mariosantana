@@ -13,7 +13,7 @@ insert into public.funis (slug, nome, tipo, descricao, ativo) values
   ('diagnostico', 'Autodiagnóstico', 'diagnostico', '31 perguntas em 7 blocos do método. As respostas ficam salvas para leitura antes da conversa.', true)
 on conflict (slug) do nothing;
 alter table public.funis enable row level security;
-create policy publico_le_funis_ativos on public.funis for select to anon, authenticated using (ativo or public.e_gestao());
+create policy publico_le_funis_ativos on public.funis for select to anon, authenticated using (ativo);
 create policy gestao_funis on public.funis for all to authenticated using (public.e_gestao()) with check (public.e_gestao());
 
 alter table public.leads
