@@ -21,7 +21,8 @@ import VitrinePrevia from './pages/VitrinePrevia'
 import { PaginaFunil, FunilPorEndereco } from './pages/Publico'
 import Funis from './pages/Funis'
 import DiagnosticoLeitura from './pages/DiagnosticoLeitura'
-import { Reunioes, Documentos } from './pages/Registros'
+import { Documentos } from './pages/Registros'
+import Reunioes from './pages/Reunioes'
 import { Carregando } from './components/ui'
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } } })

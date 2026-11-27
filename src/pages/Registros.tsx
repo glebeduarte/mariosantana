@@ -6,7 +6,6 @@ import { dataCurta } from '@/lib/util'
 import { Cabecalho, Carregando, EtiquetaFrente, Vazio } from '@/components/ui'
 import Icone from '@/components/Icone'
 
-type Reuniao = { id: string; titulo: string; data: string | null; frente_id: string | null; pauta: string | null; notas: string | null }
 type Documento = { id: string; titulo: string; url: string | null; tipo: string | null; descricao: string | null; frente_id: string | null }
 
 function FiltroFrentes({ valor, mudar }: { valor: string; mudar: (v: string) => void }) {
@@ -28,90 +27,6 @@ function SeletorFrente({ id }: { id: string }) {
   return (
     <label className="flex flex-col gap-1"><span className="rotulo">Frente</span>
       <select id={id} name="frente_id" className="campo"><option value="">Geral</option>{frentes?.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></label>
-  )
-}
-
-export function Reunioes() {
-  const qc = useQueryClient()
-  const { data: frentes } = useFrentes()
-  const porFrente = mapaPor(frentes)
-  const [filtro, setFiltro] = useState('')
-  const [aberta, setAberta] = useState<string | null>(null)
-  const [nova, setNova] = useState(false)
-  const { data, isLoading } = useQuery({
-    queryKey: ['reunioes'],
-    queryFn: async () => ((await supabase.from('reunioes').select('*').order('data', { ascending: false, nullsFirst: false })).data ?? []) as Reuniao[],
-  })
-  const recarregar = () => qc.invalidateQueries({ queryKey: ['reunioes'] })
-
-  async function criar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) || '').trim() || null
-    const { data: r } = await supabase.from('reunioes').insert({ titulo: v('titulo'), data: v('data'), frente_id: v('frente_id'), pauta: v('pauta') }).select('id').single()
-    setNova(false); recarregar(); if (r) setAberta(r.id)
-  }
-  async function salvar(r: Reuniao, campo: 'pauta' | 'notas', valor: string) {
-    if ((r[campo] ?? '') === valor) return
-    await supabase.from('reunioes').update({ [campo]: valor || null }).eq('id', r.id); recarregar()
-  }
-
-  if (isLoading) return <Carregando />
-  const lista = (data ?? []).filter(r => !filtro || r.frente_id === filtro)
-  const agora = Date.now()
-  const proximas = lista.filter(r => r.data && new Date(r.data).getTime() >= agora).reverse()
-  const passadas = lista.filter(r => !r.data || new Date(r.data).getTime() < agora)
-
-  const Linha = ({ r }: { r: Reuniao }) => {
-    const fr = r.frente_id ? porFrente.get(r.frente_id) : undefined
-    const ab = aberta === r.id
-    return (
-      <article className="cartao overflow-hidden">
-        <button className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-[#FBFAF7]" onClick={() => setAberta(ab ? null : r.id)} aria-expanded={ab}>
-          <span className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-bandeja py-1.5">
-            <span className="text-[11px] uppercase text-cinza">{r.data ? new Date(r.data).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : '-'}</span>
-            <b className="num text-[20px] leading-none">{r.data ? new Date(r.data).getDate() : '?'}</b>
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <b className="truncate">{r.titulo}</b>
-            <span className="flex items-center gap-2 text-[13px] text-cinza">
-              {fr && <EtiquetaFrente nome={fr.nome} cor={fr.cor} />}
-              {r.data && new Date(r.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-              {r.notas ? ' · com registro' : ' · sem registro'}
-            </span>
-          </span>
-          <span className={`text-cinza transition ${ab ? 'rotate-90' : ''}`}>›</span>
-        </button>
-        {ab && (
-          <div className="grid gap-4 border-t border-linha p-5 md:grid-cols-2">
-            <label className="flex flex-col gap-1"><span className="rotulo">Pauta</span>
-              <textarea id={`pa-${r.id}`} rows={7} defaultValue={r.pauta ?? ''} onBlur={e => salvar(r, 'pauta', e.target.value)} className="campo h-auto py-2" placeholder="O que precisa ser decidido" /></label>
-            <label className="flex flex-col gap-1"><span className="rotulo">Registro e decisões</span>
-              <textarea id={`no-${r.id}`} rows={7} defaultValue={r.notas ?? ''} onBlur={e => salvar(r, 'notas', e.target.value)} className="campo h-auto py-2" placeholder="O que foi decidido, quem faz e até quando" /></label>
-            <p className="text-xs text-cinza md:col-span-2">Salva sozinho ao sair do campo.</p>
-          </div>
-        )}
-      </article>
-    )
-  }
-
-  return (
-    <>
-      <Cabecalho titulo="Reuniões" frase={`${proximas.length} marcadas e ${passadas.filter(r => !r.notas).length} passadas sem registro.`}
-        acoes={<button className="btn-primario" onClick={() => setNova(v => !v)}><Icone nome="mais" tamanho={16} />Nova reunião</button>} />
-      {nova && (
-        <form onSubmit={criar} className="cartao grid gap-3 p-5 sm:grid-cols-3">
-          <label className="flex flex-col gap-1 sm:col-span-2"><span className="rotulo">Título</span><input id="r-titulo" name="titulo" required className="campo" /></label>
-          <label className="flex flex-col gap-1"><span className="rotulo">Data e hora</span><input id="r-data" name="data" type="datetime-local" className="campo" /></label>
-          <SeletorFrente id="r-frente" />
-          <label className="flex flex-col gap-1 sm:col-span-2"><span className="rotulo">Pauta</span><input id="r-pauta" name="pauta" className="campo" /></label>
-          <div className="flex gap-2"><button className="btn-primario">Criar</button><button type="button" className="btn-secundario" onClick={() => setNova(false)}>Cancelar</button></div>
-        </form>
-      )}
-      <FiltroFrentes valor={filtro} mudar={setFiltro} />
-      {proximas.length > 0 && <section className="flex flex-col gap-2.5"><h2 className="font-bold">Próximas</h2>{proximas.map(r => <Linha key={r.id} r={r} />)}</section>}
-      <section className="flex flex-col gap-2.5"><h2 className="font-bold">Realizadas</h2>
-        {passadas.length ? passadas.map(r => <Linha key={r.id} r={r} />) : <Vazio>Nenhuma reunião registrada ainda.</Vazio>}</section>
-    </>
   )
 }
 
