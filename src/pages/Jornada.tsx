@@ -110,7 +110,7 @@ export default function Jornada() {
               <h2 className="text-base font-bold">Caminho do método</h2>
               <span className="text-[13px] text-cinza">Escolha uma etapa para ver os itens dela</span>
             </div>
-            <div role="tablist" aria-label="Etapas" className="-mb-px flex gap-1 overflow-x-auto">
+            <div role="tablist" aria-label="Etapas" className="-mb-px grid grid-cols-3 gap-1 sm:grid-cols-6">
               {etapas.map(e => {
                 const its = data.itens.filter(i => i.etapa_id === e.id)
                 const f = its.filter(i => data.prog.has(i.id)).length
@@ -118,12 +118,12 @@ export default function Jornada() {
                 const sel = e.id === vista.id
                 return (
                   <button key={e.id} role="tab" aria-selected={sel} onClick={() => setEtapaVista(e.id)}
-                    className={`flex min-w-[132px] flex-1 flex-col gap-1.5 rounded-t-xl border px-3 pb-3 pt-2.5 text-left transition-colors ${sel ? 'border-linha border-b-white bg-white' : 'border-transparent text-cinza hover:bg-white/60 hover:text-tinta'}`}>
+                    className={`flex min-w-0 flex-col gap-1.5 rounded-t-xl border px-3 pb-3 pt-2.5 text-left transition-colors ${sel ? 'border-linha border-b-white bg-white' : 'border-transparent text-cinza hover:bg-white/60 hover:text-tinta'}`}>
                     <span className="flex items-center gap-1.5 text-[12px]">
                       <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${pct === 100 ? 'bg-bom-texto text-white' : e.id === atual.id ? 'bg-ouro text-white' : 'bg-[#EEECE6] text-cinza'}`}>{pct === 100 ? '✓' : e.ordem}</span>
-                      {e.id === atual.id ? 'etapa atual' : `${f} de ${its.length}`}
+                      <span className="truncate">{e.id === atual.id ? 'atual' : `${f} de ${its.length}`}</span>
                     </span>
-                    <b className={`text-[14px] leading-tight ${sel ? 'text-tinta' : ''}`}>{e.nome}</b>
+                    <b className={`truncate text-[14px] leading-tight ${sel ? 'text-tinta' : ''}`} title={e.nome}>{e.nome}</b>
                     <span className="h-1 overflow-hidden rounded-full bg-[#EEECE6]"><span className="block h-full bg-ouro" style={{ width: `${pct}%` }} /></span>
                   </button>
                 )
