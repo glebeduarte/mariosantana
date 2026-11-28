@@ -23,6 +23,7 @@ const GRUPOS: { nome: string; itens: Item[] }[] = [
     { to: '/mentorados', nome: 'Mentorados', icone: 'mentorados' },
     { to: '/membros', nome: 'Área de membros', icone: 'membros' },
     { to: '/vitrine', nome: 'Ver vitrine do aluno', icone: 'grade' },
+    { to: '/visao-mentorado', nome: 'Ver área do mentorado', icone: 'mentorados' },
   ] },
   { nome: 'Comercial', itens: [
     { to: '/leads', nome: 'Leads', icone: 'leads', conta: 'leads' },

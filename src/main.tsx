@@ -45,6 +45,7 @@ function Portao() {
   return (
     <Routes>
       <Route path="vitrine/*" element={<VitrinePrevia />} />
+      <Route path="visao-mentorado" element={<VisaoMentorado />} />
       <Route path="visao-mentorado/:id" element={<VisaoMentorado />} />
       <Route element={<Shell />}>
         <Route index element={<Inicio />} />
