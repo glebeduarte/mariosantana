@@ -64,7 +64,10 @@ export default function MinhaMentoria({ mentoradoId, previa = false }: { mentora
   const feitosVista = itensVista.filter(i => feitos.has(i.id)).length
   const agora = Date.now()
   const proxima = [...data.sessoes].filter(s => s.data && new Date(s.data).getTime() > agora - 3600e3 && !['cancelada', 'faltou', 'realizada'].includes(s.status)).sort((a, b) => a.data!.localeCompare(b.data!))[0]
-  const realizadas = data.sessoes.filter(s => s.status === 'realizada').sort((a, b) => (b.data ?? '').localeCompare(a.data ?? ''))
+  const realizadas = data.sessoes.filter(s => s.status === 'realizada')
+  const futuras = data.sessoes.filter(s => s.status !== 'cancelada' && s.status !== 'realizada' && (!s.data || new Date(s.data).getTime() > agora - 3600e3) && s.id !== proxima?.id)
+    .sort((a, b) => (a.data ?? '9999').localeCompare(b.data ?? '9999'))
+  const anteriores = data.sessoes.filter(s => !futuras.includes(s) && s.id !== proxima?.id).sort((a, b) => (b.data ?? '').localeCompare(a.data ?? ''))
   const semanas = m.fim ? Math.max(0, Math.ceil(diasAte(m.fim) / 7)) : null
   const total = m.inicio && m.fim ? (new Date(m.fim).getTime() - new Date(m.inicio).getTime()) : 0
   const pctTempo = total ? Math.min(100, Math.max(0, Math.round((agora - new Date(m.inicio!).getTime()) / total * 100))) : null
@@ -185,21 +188,15 @@ export default function MinhaMentoria({ mentoradoId, previa = false }: { mentora
         <aside className="flex flex-col gap-6">
           <section className={`${cartao} flex flex-col p-5`}>
             <div className="flex items-baseline justify-between pb-2"><h2 className="font-marca text-[22px] font-semibold">Sessões</h2><span className="text-[13px] text-white/50">{realizadas.length} realizada{realizadas.length === 1 ? '' : 's'}</span></div>
-            {realizadas.length === 0 && <p className="text-[14px] text-white/55">Suas sessões com o Dr. Mário aparecem aqui, com o resumo do que foi combinado.</p>}
-            <ol className="flex flex-col">
-              {realizadas.map(s => (
-                <li key={s.id} className="flex gap-3 border-t border-white/[0.07] py-3 first:border-t-0">
-                  <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-white/[0.06] py-1 leading-none">
-                    <b className="num text-[15px]">{s.data ? new Date(s.data).getDate() : '?'}</b>
-                    <span className="text-[10px] text-white/50">{s.data ? new Date(s.data).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : ''}</span>
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <b className="text-[14px]">{s.titulo}</b>
-                    {s.resumo_mentorado ? <span className="whitespace-pre-wrap text-[13px] leading-relaxed text-white/65">{s.resumo_mentorado}</span> : <span className="text-[12px] text-white/35">Sem resumo registrado.</span>}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            {data.sessoes.length === 0 && <p className="text-[14px] text-white/55">Suas sessões com o Dr. Mário aparecem aqui, com o resumo do que foi combinado.</p>}
+            {futuras.length > 0 && <>
+              <h3 className="pt-1 text-[12px] font-semibold text-[#E8CC8C]">Próximas</h3>
+              <ol className="flex flex-col">{futuras.map(s => <LinhaSessao key={s.id} s={s} />)}</ol>
+            </>}
+            {anteriores.length > 0 && <>
+              <h3 className="pt-2 text-[12px] font-semibold text-[#E8CC8C]">Anteriores</h3>
+              <ol className="flex flex-col">{anteriores.map(s => <LinhaSessao key={s.id} s={s} />)}</ol>
+            </>}
           </section>
 
           {data.onbItens.length > 0 && (
@@ -245,5 +242,29 @@ function Anel({ pct }: { pct: number }) {
       <text x="50%" y="47%" textAnchor="middle" dominantBaseline="central" fontSize={34} fontWeight={700} fill="#F3EEE3" className="font-marca">{pct}%</text>
       <text x="50%" y="66%" textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.5)">do método</text>
     </svg>
+  )
+}
+
+const ST: Record<string, { nome: string; cls: string }> = {
+  realizada: { nome: 'Realizada', cls: 'bg-[#C9A453]/20 text-[#E8CC8C]' }, agendada: { nome: 'Agendada', cls: 'bg-white/10 text-white/80' },
+  a_agendar: { nome: 'A agendar', cls: 'bg-white/10 text-white/60' }, faltou: { nome: 'Remarcar', cls: 'bg-[#C8402F]/20 text-[#F3B6AC]' }, cancelada: { nome: 'Cancelada', cls: 'bg-white/5 text-white/40' },
+}
+function LinhaSessao({ s }: { s: SessaoM }) {
+  const d = s.data ? new Date(s.data) : null
+  const futura = d && d.getTime() > Date.now()
+  const st = ST[s.status] ?? ST.agendada
+  return (
+    <li className="flex gap-3 border-t border-white/[0.07] py-3 first:border-t-0">
+      <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-white/[0.06] py-1 leading-none">
+        <b className="num text-[15px]">{d ? d.getDate() : '?'}</b>
+        <span className="text-[10px] text-white/50">{d ? d.toLocaleDateString('pt-BR', { month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? '2-digit' : undefined }).replace('.', '') : 'a definir'}</span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-center gap-2"><b className="truncate text-[14px]">{s.titulo}</b><span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${st.cls}`}>{st.nome}</span></span>
+        {d && <span className="text-[12px] text-white/45">{d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
+        {s.resumo_mentorado && <span className="whitespace-pre-wrap text-[13px] leading-relaxed text-white/65">{s.resumo_mentorado}</span>}
+        {futura && s.link_reuniao && <a href={s.link_reuniao} target="_blank" rel="noreferrer" className="self-start text-[12px] font-semibold text-[#E8CC8C] hover:underline">Link da reunião</a>}
+      </span>
+    </li>
   )
 }
