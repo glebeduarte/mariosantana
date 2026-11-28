@@ -7,7 +7,7 @@ import { dataCurta, diasAte, dinheiro } from '@/lib/util'
 
 type Etapa = { id: string; ordem: number; nome: string; descricao: string | null }
 type Item = { id: string; etapa_id: string; tipo: string; titulo: string; descricao: string | null; ordem: number; mentorado_marca: boolean; obrigatorio: boolean }
-type SessaoM = { id: string; titulo: string; data: string | null; status: string; link_reuniao: string | null; resumo_mentorado: string | null }
+type SessaoM = { id: string; titulo: string; data: string | null; status: string; link_reuniao: string | null; notas?: string | null; resumo_mentorado?: string | null }
 type ParcelaM = { id: string; numero: number; total: number; vencimento: string; valor: number | null; status: string; meio: string | null; descricao: string | null; contrato_id: string | null }
 
 const TIPO: Record<string, string> = { aula: 'Aula', workbook: 'Ferramenta', sessao: 'Sessão', tarefa: 'Tarefa', marco: 'Marco da etapa' }
@@ -250,21 +250,37 @@ const ST: Record<string, { nome: string; cls: string }> = {
   a_agendar: { nome: 'A agendar', cls: 'bg-white/10 text-white/60' }, faltou: { nome: 'Remarcar', cls: 'bg-[#C8402F]/20 text-[#F3B6AC]' }, cancelada: { nome: 'Cancelada', cls: 'bg-white/5 text-white/40' },
 }
 function LinhaSessao({ s }: { s: SessaoM }) {
+  const [aberta, setAberta] = useState(false)
   const d = s.data ? new Date(s.data) : null
-  const futura = d && d.getTime() > Date.now()
+  const futura = !!d && d.getTime() > Date.now()
   const st = ST[s.status] ?? ST.agendada
+  const texto = s.notas ?? s.resumo_mentorado ?? null
+  const temConteudo = !!(texto || s.link_reuniao)
   return (
-    <li className="flex gap-3 border-t border-white/[0.07] py-3 first:border-t-0">
-      <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-white/[0.06] py-1 leading-none">
-        <b className="num text-[15px]">{d ? d.getDate() : '?'}</b>
-        <span className="text-[10px] text-white/50">{d ? d.toLocaleDateString('pt-BR', { month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? '2-digit' : undefined }).replace('.', '') : 'a definir'}</span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-2"><b className="truncate text-[14px]">{s.titulo}</b><span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${st.cls}`}>{st.nome}</span></span>
-        {d && <span className="text-[12px] text-white/45">{d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
-        {s.resumo_mentorado && <span className="whitespace-pre-wrap text-[13px] leading-relaxed text-white/65">{s.resumo_mentorado}</span>}
-        {futura && s.link_reuniao && <a href={s.link_reuniao} target="_blank" rel="noreferrer" className="self-start text-[12px] font-semibold text-[#E8CC8C] hover:underline">Link da reunião</a>}
-      </span>
+    <li className="border-t border-white/[0.07] first:border-t-0">
+      <button onClick={() => setAberta(v => !v)} aria-expanded={aberta} className="flex w-full items-center gap-3 rounded-lg py-3 text-left transition hover:bg-white/[0.03]">
+        <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-white/[0.06] py-1 leading-none">
+          <b className="num text-[15px]">{d ? d.getDate() : '?'}</b>
+          <span className="text-[10px] text-white/50">{d ? d.toLocaleDateString('pt-BR', { month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? '2-digit' : undefined }).replace('.', '') : 'a definir'}</span>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-center gap-2"><b className="truncate text-[14px]">{s.titulo}</b><span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${st.cls}`}>{st.nome}</span></span>
+          <span className="text-[12px] text-white/45">{d ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}{s.link_reuniao ? `${d ? ', ' : ''}${futura ? 'com link da reunião' : 'com gravação'}` : ''}{texto ? `${d || s.link_reuniao ? ', ' : ''}com observações` : ''}</span>
+        </span>
+        <span className={`shrink-0 text-[18px] text-white/40 transition ${aberta ? 'rotate-90 text-[#E8CC8C]' : ''}`}>›</span>
+      </button>
+      {aberta && (
+        <div className="mb-3 ml-14 flex flex-col gap-3 rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+          {s.link_reuniao && (
+            <a href={s.link_reuniao} target="_blank" rel="noreferrer"
+              className="flex items-center gap-3 rounded-lg bg-gradient-to-r from-[#E8CC8C] to-[#B8913F] px-4 py-3 text-[14px] font-semibold text-[#1F1D18] transition hover:brightness-105">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1F1D18]/15">▶</span>{futura ? 'Entrar na reunião' : 'Assistir à gravação'}
+            </a>
+          )}
+          {texto && <div className="flex flex-col gap-1"><span className="text-[12px] font-semibold text-[#E8CC8C]">Observações do Dr. Mário</span><p className="whitespace-pre-wrap text-[14px] leading-relaxed text-white/80">{texto}</p></div>}
+          {!temConteudo && <p className="text-[13px] text-white/50">{futura ? 'O link da reunião aparece aqui quando a equipe enviar.' : 'A gravação e as observações desta sessão ainda não foram adicionadas.'}</p>}
+        </div>
+      )}
     </li>
   )
 }

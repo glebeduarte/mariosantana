@@ -301,19 +301,16 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
                       <select id={`ss-s-${s.id}`} className="campo" defaultValue={s.status} onChange={e => salvar(s, { status: e.target.value as Sessao['status'] })}>
                         {Object.entries(STATUS_SESSAO).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}</select></label>
                   </div>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião</span>
+                  <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião ou da gravação</span>
                     <div className="flex gap-2">
                       <input id={`ss-l-${s.id}`} type="url" className="campo flex-1" placeholder="https://meet.google.com/..." defaultValue={s.link_reuniao ?? ''} onBlur={e => e.target.value !== (s.link_reuniao ?? '') && salvar(s, { link_reuniao: e.target.value.trim() || null })} />
                       {s.link_reuniao && <a href={s.link_reuniao} target="_blank" rel="noreferrer" className="btn-secundario shrink-0">Abrir</a>}
                     </div></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Anotações internas da equipe</span>
-                    <textarea id={`ss-n-${s.id}`} rows={4} className="rounded-lg border border-[#DCDAD3] bg-white p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="O que foi tratado, combinados e próximos passos"
+                  <label className="flex flex-col gap-1"><span className="rotulo">Observações da sessão (o mentorado vê)</span>
+                    <textarea id={`ss-n-${s.id}`} rows={4} className="rounded-lg border border-[#DCDAD3] bg-white p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="O que foi tratado, combinados e próximos passos. Aparece na área do mentorado."
                       defaultValue={s.notas ?? ''} onBlur={e => e.target.value !== (s.notas ?? '') && salvar(s, { notas: e.target.value.trim() || null })} /></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Resumo para o mentorado</span>
-                    <textarea id={`ss-r-${s.id}`} rows={3} className="rounded-lg border border-[#E2CD9B] bg-[#FBF6EA] p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="Combinados e próximos passos. O mentorado vê este texto na área dele."
-                      defaultValue={s.resumo_mentorado ?? ''} onBlur={e => e.target.value !== (s.resumo_mentorado ?? '') && salvar(s, { resumo_mentorado: e.target.value.trim() || null })} /></label>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-cinza">Salva ao sair de cada campo. As anotações acima ficam só com a equipe.</span>
+                    <span className="text-[12px] text-cinza">Salva ao sair de cada campo. Link e observações aparecem na área do mentorado. Para notas só da equipe, use Observações do mentor.</span>
                     <button className="text-[13px] text-cinza hover:text-ruim-texto" onClick={() => apagar(s)}>Apagar sessão</button>
                   </div>
                 </div>
@@ -327,7 +324,7 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
         <form onSubmit={criar} className="mt-2 flex flex-col gap-2.5 rounded-lg border border-dashed border-[#CFCBC0] p-3">
           <label className="flex flex-col gap-1"><span className="rotulo">Título</span><input id="ns-titulo" name="titulo" className="campo" placeholder="Mentoria individual" autoFocus /></label>
           <label className="flex flex-col gap-1"><span className="rotulo">Data e hora</span><input id="ns-data" name="data" type="datetime-local" className="campo" /></label>
-          <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião</span><input id="ns-link" name="link" type="url" className="campo" placeholder="https://meet.google.com/..." /></label>
+          <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião ou da gravação</span><input id="ns-link" name="link" type="url" className="campo" placeholder="https://meet.google.com/..." /></label>
           <label className="flex flex-col gap-1"><span className="rotulo">Anotações</span><textarea id="ns-notas" name="notas" rows={3} className="rounded-lg border border-[#DCDAD3] bg-white p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="Pauta ou observações" /></label>
           <div className="flex gap-2"><button className="btn-primario">Adicionar sessão</button><button type="button" className="btn-secundario" onClick={() => setNova(false)}>Cancelar</button></div>
         </form>
