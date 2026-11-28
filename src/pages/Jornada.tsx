@@ -84,7 +84,8 @@ export default function Jornada() {
   return (
     <>
       <div className="flex items-center gap-4"><Link to="/mentorados" className="text-[13px] text-ouro-escuro">Mentorados / {m.nome}</Link>
-        {data.diagId && <Link to={`/diagnosticos/${data.diagId}`} className="ml-auto text-[13px] font-semibold text-ouro-escuro">Ver autodiagnóstico →</Link>}</div>
+        <span className="ml-auto flex gap-4">{data.diagId && <Link to={`/diagnosticos/${data.diagId}`} className="text-[13px] font-semibold text-ouro-escuro">Ver autodiagnóstico</Link>}
+          <Link to={`/visao-mentorado/${m.id}`} className="text-[13px] font-semibold text-ouro-escuro">Ver como o mentorado vê</Link></span></div>
       <header className="flex flex-wrap items-center gap-4">
         <Avatar id={m.id} nome={m.nome} tamanho={52} />
         <div className="flex min-w-[260px] flex-1 flex-col gap-1">
@@ -305,11 +306,14 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
                       <input id={`ss-l-${s.id}`} type="url" className="campo flex-1" placeholder="https://meet.google.com/..." defaultValue={s.link_reuniao ?? ''} onBlur={e => e.target.value !== (s.link_reuniao ?? '') && salvar(s, { link_reuniao: e.target.value.trim() || null })} />
                       {s.link_reuniao && <a href={s.link_reuniao} target="_blank" rel="noreferrer" className="btn-secundario shrink-0">Abrir</a>}
                     </div></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Anotações da sessão</span>
+                  <label className="flex flex-col gap-1"><span className="rotulo">Anotações internas da equipe</span>
                     <textarea id={`ss-n-${s.id}`} rows={4} className="rounded-lg border border-[#DCDAD3] bg-white p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="O que foi tratado, combinados e próximos passos"
                       defaultValue={s.notas ?? ''} onBlur={e => e.target.value !== (s.notas ?? '') && salvar(s, { notas: e.target.value.trim() || null })} /></label>
+                  <label className="flex flex-col gap-1"><span className="rotulo">Resumo para o mentorado</span>
+                    <textarea id={`ss-r-${s.id}`} rows={3} className="rounded-lg border border-[#E2CD9B] bg-[#FBF6EA] p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="Combinados e próximos passos. O mentorado vê este texto na área dele."
+                      defaultValue={s.resumo_mentorado ?? ''} onBlur={e => e.target.value !== (s.resumo_mentorado ?? '') && salvar(s, { resumo_mentorado: e.target.value.trim() || null })} /></label>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-cinza">Salva ao sair de cada campo</span>
+                    <span className="text-[12px] text-cinza">Salva ao sair de cada campo. As anotações acima ficam só com a equipe.</span>
                     <button className="text-[13px] text-cinza hover:text-ruim-texto" onClick={() => apagar(s)}>Apagar sessão</button>
                   </div>
                 </div>

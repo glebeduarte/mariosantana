@@ -20,6 +20,7 @@ import AreaAluno from './pages/AreaAluno'
 import VitrinePrevia from './pages/VitrinePrevia'
 import { PaginaFunil, FunilPorEndereco } from './pages/Publico'
 import Funis from './pages/Funis'
+import VisaoMentorado from './pages/VisaoMentorado'
 import DiagnosticoLeitura from './pages/DiagnosticoLeitura'
 import { Documentos } from './pages/Registros'
 import Reunioes from './pages/Reunioes'
@@ -44,6 +45,7 @@ function Portao() {
   return (
     <Routes>
       <Route path="vitrine/*" element={<VitrinePrevia />} />
+      <Route path="visao-mentorado/:id" element={<VisaoMentorado />} />
       <Route element={<Shell />}>
         <Route index element={<Inicio />} />
         <Route path="tarefas" element={<Tarefas />} />

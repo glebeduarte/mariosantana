@@ -28,7 +28,7 @@ export interface Mentorado {
   status: 'ativo' | 'pausado' | 'concluido' | 'cancelado'; ultimo_acesso: string | null; criado_em: string
 }
 export interface OnboardingItem { id: string; titulo: string; ordem: number; responsavel_padrao: string | null }
-export interface Sessao { id: string; mentorado_id: string; titulo: string; data: string | null; status: string; notas: string | null; link_reuniao: string | null }
+export interface Sessao { id: string; mentorado_id: string; titulo: string; data: string | null; status: string; notas: string | null; link_reuniao: string | null; resumo_mentorado?: string | null }
 export interface Observacao { id: string; mentorado_id: string; autor_id: string | null; texto: string; criado_em: string }
 export interface Parcela {
   id: string; mentorado_id: string; contrato_id: string | null; numero: number; total: number; vencimento: string
