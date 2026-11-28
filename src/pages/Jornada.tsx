@@ -6,6 +6,8 @@ import { useEtapas, usePerfis, mapaPor } from '@/lib/dados'
 import type { EtapaItem, Mentorado, Observacao, OnboardingItem, Parcela, Sessao } from '@/lib/tipos'
 import { dataCurta, diasAte, dinheiro } from '@/lib/util'
 import { Avatar, Carregando, Erro, Vazio } from '@/components/ui'
+import Icone from '@/components/Icone'
+import FinanceiroMentorado, { MEIOS, corParcela, resumoFin, type ParcelaX } from '@/components/FinanceiroMentorado'
 
 const TIPO: Record<string, { nome: string; cls: string }> = {
   aula: { nome: 'Aula', cls: 'bg-[#E3ECF8] text-[#1F4E85]' },
@@ -23,7 +25,7 @@ export default function Jornada() {
   const mPerfis = mapaPor(perfis)
   const [etapaVista, setEtapaVista] = useState<string | null>(null)
   const [obs, setObs] = useState('')
-  const [gerar, setGerar] = useState({ valor: '', primeira: '', meio: 'eduzz', n: '12' })
+  const [finAberto, setFinAberto] = useState(false)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['jornada', id],
@@ -47,7 +49,7 @@ export default function Jornada() {
       }
     },
   })
-  const recarregar = () => { qc.invalidateQueries({ queryKey: ['jornada', id] }); qc.invalidateQueries({ queryKey: ['mentoria-resumo'] }) }
+  const recarregar = () => { qc.invalidateQueries({ queryKey: ['jornada', id] }); qc.invalidateQueries({ queryKey: ['financeiro', id] }); qc.invalidateQueries({ queryKey: ['mentoria-resumo'] }) }
 
   if (isLoading || !etapas) return <Carregando />
   if (error || !data) return <Erro erro={error} />
@@ -69,24 +71,15 @@ export default function Jornada() {
   async function moverEtapa(etapaId: string) { await supabase.from('mentorados').update({ etapa_id: etapaId }).eq('id', id!); recarregar() }
   async function salvarObs() { if (!obs.trim()) return; await supabase.from('observacoes').insert({ mentorado_id: id, texto: obs.trim() }); setObs(''); recarregar() }
   async function marcarPaga(p: Parcela) {
-    await supabase.from('parcelas').update(p.status === 'paga' ? { status: 'pendente', pago_em: null } : { status: 'paga', pago_em: new Date().toISOString().slice(0, 10) }).eq('id', p.id)
+    await supabase.from('parcelas').update(p.status === 'paga' ? { status: 'pendente', pago_em: null, valor_pago: null, meio_pago: null } : { status: 'paga', pago_em: new Date().toISOString().slice(0, 10), valor_pago: p.valor, meio_pago: p.meio }).eq('id', p.id)
     recarregar()
   }
-  async function gerarParcelas() {
-    const n = Number(gerar.n), valor = Number(gerar.valor.replace(',', '.'))
-    if (!n || !gerar.primeira) return
-    const { data: c } = await supabase.from('contratos').insert({ mentorado_id: id, numero_parcelas: n, meio: gerar.meio, valor_total: valor ? valor * n : null }).select('id').single()
-    const [a, mm, d] = gerar.primeira.split('-').map(Number)
-    const linhas = Array.from({ length: n }, (_, i) => {
-      const dt = new Date(a, mm - 1 + i, d)
-      return { contrato_id: c?.id, mentorado_id: id, numero: i + 1, total: n, valor: valor || null, meio: gerar.meio, vencimento: dt.toISOString().slice(0, 10) }
-    })
-    await supabase.from('parcelas').insert(linhas); recarregar()
-  }
+
 
   const onbFeitos = data.oi.filter(i => data.onb.has(i.id)).length
-  const pagas = data.parcelas.filter(p => p.status === 'paga').length
-  const proxima = data.parcelas.find(p => p.status === 'pendente')
+  const fin = resumoFin(data.parcelas as ParcelaX[])
+  const pagas = fin.vivas.filter(p => p.status === 'paga').length
+  const proxima = fin.vivas.filter(p => p.status === 'pendente').sort((x, y) => x.vencimento.localeCompare(y.vencimento))[0]
 
   return (
     <>
@@ -166,31 +159,28 @@ export default function Jornada() {
             ))}
           </Bloco>
 
-          <Bloco titulo="Financeiro" direita={data.parcelas.length ? `${pagas} de ${data.parcelas.length} pagas` : undefined}>
-            {data.parcelas.length === 0 ? (
-              <div className="flex flex-col gap-2">
-                <span className="text-[13px] text-cinza">Gere as parcelas do contrato:</span>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="flex flex-col gap-1"><span className="rotulo">Parcelas</span><input id="g-n" className="campo" value={gerar.n} onChange={e => setGerar(g => ({ ...g, n: e.target.value }))} /></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Valor de cada</span><input id="g-valor" className="campo" inputMode="decimal" value={gerar.valor} onChange={e => setGerar(g => ({ ...g, valor: e.target.value }))} /></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">1º vencimento</span><input id="g-primeira" type="date" className="campo" value={gerar.primeira} onChange={e => setGerar(g => ({ ...g, primeira: e.target.value }))} /></label>
-                  <label className="flex flex-col gap-1"><span className="rotulo">Meio</span><select id="g-meio" className="campo" value={gerar.meio} onChange={e => setGerar(g => ({ ...g, meio: e.target.value }))}><option value="eduzz">Eduzz</option><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="boleto">Boleto</option></select></label>
-                </div>
-                <button className="btn-secundario self-start" onClick={gerarParcelas}>Gerar parcelas</button>
-              </div>
+          <Bloco titulo="Financeiro" direita={data.parcelas.length ? `${pagas} de ${fin.vivas.length} pagas` : undefined}>
+            {fin.vivas.length === 0 ? (
+              <p className="text-[13px] text-cinza">Nenhuma negociação cadastrada. Defina valor, entrada, parcelas e formas de pagamento.</p>
             ) : (
               <>
                 <div className="grid grid-cols-12 gap-[3px]">
-                  {data.parcelas.map(p => (
-                    <button key={p.id} title={`${p.numero}/${p.total} · ${dataCurta(p.vencimento)} · ${p.status}. Clique para marcar como ${p.status === 'paga' ? 'pendente' : 'paga'}.`}
+                  {fin.vivas.slice().sort((x, y) => x.vencimento.localeCompare(y.vencimento)).map(p => (
+                    <button key={p.id} title={`${p.numero === 0 ? 'Entrada' : `${p.numero}/${p.total}`}, ${dataCurta(p.vencimento)}, ${dinheiro(p.valor)}. Clique para marcar como ${p.status === 'paga' ? 'em aberto' : 'paga'}.`}
                       aria-label={`Parcela ${p.numero} de ${p.total}, ${p.status}`}
-                      onClick={() => marcarPaga(p)} className="h-[22px] rounded"
-                      style={{ background: p.status === 'paga' ? '#2F8A55' : diasAte(p.vencimento) < 0 ? '#C8402F' : '#E4E1D8' }} />
+                      onClick={() => marcarPaga(p)} className="h-[22px] rounded transition hover:brightness-95"
+                      style={{ background: corParcela(p) }} />
                   ))}
                 </div>
-                {proxima && <span className="pt-2 text-[13px]">Próxima: {proxima.numero}/{proxima.total} em {dataCurta(proxima.vencimento)}, {dinheiro(proxima.valor)}{proxima.meio ? ` via ${proxima.meio}` : ''}</span>}
+                <div className="flex flex-wrap gap-x-3 gap-y-1 pt-2 text-[12px] text-cinza">
+                  <span><b className="text-bom-texto">{dinheiro(fin.recebido)}</b> recebido</span>
+                  <span><b className="text-tinta">{dinheiro(fin.aberto)}</b> a receber</span>
+                  {fin.atrasadas.length > 0 && <span className="font-semibold text-ruim-texto">{fin.atrasadas.length} em atraso ({dinheiro(fin.atraso)})</span>}
+                </div>
+                {proxima && <span className="pt-1 text-[13px]">Próxima: {proxima.numero === 0 ? 'entrada' : `${proxima.numero}/${proxima.total}`} em {dataCurta(proxima.vencimento)}, {dinheiro(proxima.valor)}{proxima.meio ? ` via ${MEIOS[proxima.meio] ?? proxima.meio}` : ''}</span>}
               </>
             )}
+            <button className="btn-secundario mt-3 self-start" onClick={() => setFinAberto(true)}><Icone nome="financeiro" tamanho={15} />Configurar financeiro</button>
           </Bloco>
 
           <Bloco titulo="Observações do mentor">
@@ -206,6 +196,7 @@ export default function Jornada() {
           </Bloco>
         </aside>
       </div>
+      {finAberto && <FinanceiroMentorado mentoradoId={id!} nome={m.nome} fechar={() => setFinAberto(false)} />}
     </>
   )
 }
