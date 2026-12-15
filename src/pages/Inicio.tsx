@@ -35,7 +35,7 @@ function Painel({ titulo, acao, children, className = '' }: { titulo: string; ac
 function semana(d: Date) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x }
 
 export default function Inicio() {
-  const { perfil } = useAuth()
+  const { perfil, eFinanceiro } = useAuth()
   const { data: tarefas, isLoading } = useTarefas()
   const { data: frentes } = useFrentes()
   const { data: perfis } = usePerfis()
@@ -82,7 +82,7 @@ export default function Inicio() {
   const atencao = [
     ...atrasadas.sort((a, b) => (a.prazo! < b.prazo! ? -1 : 1)).slice(0, 4).map(t => ({ id: t.id, to: '/tarefas', cor: (t.frente_id && mFrentes.get(t.frente_id)?.cor) || '#C9C6BD', titulo: t.titulo, sub: `Tarefa · ${textoPrazo(t.prazo)}` })),
     ...emRisco.slice(0, 3).map(r => ({ id: r.m.id, to: `/mentorados/${r.m.id}`, cor: NIVEL.risco.cor, titulo: r.m.nome, sub: `Mentorado · ${r.motivos[0]}` })),
-    ...parcelasAtrasadas.slice(0, 3).map(p => ({ id: p.id, to: '/financeiro', cor: '#1D8C84', titulo: `Parcela ${p.numero}/${p.total} · ${nomeM.get(p.mentorado_id) ?? 'mentorado'}`, sub: `Financeiro · venceu ${dataCurta(p.vencimento)} · ${dinheiro(p.valor)}` })),
+    ...(eFinanceiro ? parcelasAtrasadas : []).slice(0, 3).map(p => ({ id: p.id, to: '/financeiro', cor: '#1D8C84', titulo: `Parcela ${p.numero}/${p.total} · ${nomeM.get(p.mentorado_id) ?? 'mentorado'}`, sub: `Financeiro · venceu ${dataCurta(p.vencimento)} · ${dinheiro(p.valor)}` })),
   ]
 
   const data = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -108,10 +108,10 @@ export default function Inicio() {
         </div>
       </header>
 
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section aria-label="Indicadores" className={`grid grid-cols-2 gap-4 ${eFinanceiro ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <Kpi icone="tarefas" cor="#3B6FB6" atraso={60} to="/tarefas" rotulo="Tarefas abertas" valor={abertas.length} detalhe={atrasadas.length ? `${atrasadas.length} atrasada${atrasadas.length > 1 ? 's' : ''}` : 'nenhuma atrasada'} tom={atrasadas.length ? 'ruim' : undefined} />
         <Kpi icone="mentorados" cor="#9A7A30" atraso={120} to="/mentorados" rotulo="Mentorados ativos" valor={ativos.length} detalhe={emRisco.length ? `${emRisco.length} em risco` : 'nenhum em risco'} tom={emRisco.length ? 'ruim' : undefined} />
-        <Kpi icone="financeiro" cor="#1D8C84" atraso={180} to="/financeiro" rotulo="Parcelas do mês" valor={mesParcelas.length ? `${pagas.length}/${mesParcelas.length}` : '-'} detalhe={mesParcelas.length ? `${dinheiro(pagas.reduce((s, p) => s + (p.valor ?? 0), 0))} recebido` : 'nenhuma cadastrada'} tom={parcelasAtrasadas.length ? 'alerta' : undefined} />
+        {eFinanceiro && <Kpi icone="financeiro" cor="#1D8C84" atraso={180} to="/financeiro" rotulo="Parcelas do mês" valor={mesParcelas.length ? `${pagas.length}/${mesParcelas.length}` : '-'} detalhe={mesParcelas.length ? `${dinheiro(pagas.reduce((s, p) => s + (p.valor ?? 0), 0))} recebido` : 'nenhuma cadastrada'} tom={parcelasAtrasadas.length ? 'alerta' : undefined} />}
         <Kpi icone="leads" cor="#2F8A55" atraso={240} to="/leads" rotulo="Leads em aberto" valor={extra?.leads.length ?? 0} detalhe={`${extra?.leads.filter(l => l.etapa === 'novo').length ?? 0} novos aguardando contato`} />
       </section>
 

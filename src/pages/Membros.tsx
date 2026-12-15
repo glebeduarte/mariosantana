@@ -54,7 +54,7 @@ function CopiarArquivos({ pendentes }: { pendentes: number }) {
 
 export default function Membros() {
   const [aba, setAba] = useState<Aba>('cursos')
-  const { papeis } = useAuth()
+  const { papeis, eFinanceiro } = useAuth()
   const { data, isLoading, error } = useBase()
   if (isLoading) return <Carregando />
   if (error || !data) return <Erro erro={error} />
@@ -67,14 +67,14 @@ export default function Membros() {
         frase={`${data.cursos.length} cursos, ${data.aulas.length} aulas, ${data.matriculas.length} matrículas e ${data.alunos.length} alunos. ${semLogin} ainda não criaram acesso no sistema novo.`} />
       {papeis.includes('admin') && <CopiarArquivos pendentes={JSON.stringify([data.cursos, data.aulas]).split('yycqayijtvpqckndjnju').length - 1} />}
       <nav aria-label="Seções da área de membros" className="flex gap-6 overflow-x-auto border-b border-linha">
-        {([['cursos', 'Cursos'], ['alunos', 'Alunos e acessos'], ['biblioteca', 'Biblioteca'], ['eduzz', 'Integração Eduzz']] as [Aba, string][]).map(([id, nome]) => (
+        {([['cursos', 'Cursos'], ['alunos', 'Alunos e acessos'], ['biblioteca', 'Biblioteca'], ['eduzz', 'Integração Eduzz']] as [Aba, string][]).filter(([id]) => eFinanceiro || id !== 'eduzz').map(([id, nome]) => (
           <button key={id} onClick={() => setAba(id)} className={`h-10 whitespace-nowrap border-b-2 ${aba === id ? 'border-tinta font-bold' : 'border-transparent text-cinza'}`}>{nome}</button>
         ))}
       </nav>
       {aba === 'cursos' && <Cursos d={data} />}
       {aba === 'alunos' && <Alunos d={data} />}
       {aba === 'biblioteca' && <Biblioteca />}
-      {aba === 'eduzz' && <Eduzz />}
+      {aba === 'eduzz' && eFinanceiro && <Eduzz />}
     </>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
 import type { EtapaLead, Funil, Lead } from '@/lib/tipos'
 import { ETAPAS_LEAD, dataCurta, dinheiro } from '@/lib/util'
 import { usePerfis, mapaPor } from '@/lib/dados'
@@ -25,6 +26,7 @@ const linkWhats = (t: string | null) => { const d = soDigitos(t); return d ? `ht
 
 export default function Leads() {
   const qc = useQueryClient()
+  const { eFinanceiro } = useAuth()
   const [params, setParams] = useSearchParams()
   const [novo, setNovo] = useState(false)
   const [arrastando, setArrastando] = useState<string | null>(null)
@@ -117,7 +119,7 @@ export default function Leads() {
                   <h2 className="flex-1 text-[13px] font-bold">{et.nome}</h2>
                   <span className="num text-[13px] text-cinza">{aqui.length}</span>
                 </div>
-                {soma > 0 && <span className="px-1 text-[12px] text-cinza">{dinheiro(soma)} em negociação</span>}
+                {eFinanceiro && soma > 0 && <span className="px-1 text-[12px] text-cinza">{dinheiro(soma)} em negociação</span>}
                 {aqui.map(l => {
                   const t = l.temperatura ? TEMP[l.temperatura] : null
                   const parado = !['fechado', 'perdido'].includes(l.etapa) && diasDesde(l.ultimo_contato_em ?? l.criado_em) > 7
@@ -136,7 +138,7 @@ export default function Leads() {
                       <div className="flex flex-wrap gap-1">
                         {l.pontuacao != null && <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${l.qualificado ? 'bg-bom-fundo text-bom-texto' : 'bg-ruim-fundo text-ruim-texto'}`}>{l.qualificado ? 'Qualificado' : 'Abaixo do corte'} · {l.pontuacao} pts</span>}
                         {diagDe(l) && <span className="rounded-md bg-[#E3ECF8] px-1.5 py-0.5 text-[11px] font-semibold text-[#1F4E85]">Diagnóstico</span>}
-                        {Number(l.valor_estimado) > 0 && <span className="rounded-md bg-ouro-claro px-1.5 py-0.5 text-[11px] font-semibold text-ouro-escuro">{dinheiro(Number(l.valor_estimado))}</span>}
+                        {eFinanceiro && Number(l.valor_estimado) > 0 && <span className="rounded-md bg-ouro-claro px-1.5 py-0.5 text-[11px] font-semibold text-ouro-escuro">{dinheiro(Number(l.valor_estimado))}</span>}
                       </div>
                       {l.proxima_acao && (
                         <span className={`rounded-lg px-2 py-1.5 text-[12px] ${l.proxima_acao_em && new Date(l.proxima_acao_em) < new Date() ? 'bg-ruim-fundo text-ruim-texto' : 'bg-bandeja text-[#4A4943]'}`}>
@@ -172,6 +174,7 @@ function FichaLead({ lead, funis, diagId, origem, fechar, recarregar, mover }: {
   lead: Lead; funis: Funil[]; diagId?: string; origem: string; fechar: () => void; recarregar: () => void; mover: (l: Lead, e: EtapaLead) => Promise<void>
 }) {
   const qc = useQueryClient()
+  const { eFinanceiro } = useAuth()
   const { data: perfis } = usePerfis()
   const mPerfis = mapaPor(perfis)
   const [nota, setNota] = useState('')
@@ -258,9 +261,9 @@ function FichaLead({ lead, funis, diagId, origem, fechar, recarregar, mover }: {
               <label className="flex flex-col gap-1"><span className="rotulo">Responsável</span>
                 <select id="fl-resp" className="campo" value={lead.responsavel_id ?? ''} onChange={e => salvar({ responsavel_id: e.target.value || null })}>
                   <option value="">Ninguém</option>{perfis?.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-              <label className="flex flex-col gap-1"><span className="rotulo">Valor estimado (R$)</span>
+              {eFinanceiro && <label className="flex flex-col gap-1"><span className="rotulo">Valor estimado (R$)</span>
                 <input id="fl-valor" className="campo" inputMode="decimal" defaultValue={lead.valor_estimado ?? ''}
-                  onBlur={e => { const n = Number(e.target.value.replace(/\./g, '').replace(',', '.')); salvar({ valor_estimado: e.target.value.trim() && !isNaN(n) ? n : null }) }} /></label>
+                  onBlur={e => { const n = Number(e.target.value.replace(/\./g, '').replace(',', '.')); salvar({ valor_estimado: e.target.value.trim() && !isNaN(n) ? n : null }) }} /></label>}
               <label className="flex flex-col gap-1"><span className="rotulo">Próxima ação</span>
                 <input id="fl-acao" className="campo" placeholder="Ex.: ligar para marcar a call" defaultValue={lead.proxima_acao ?? ''} onBlur={e => e.target.value !== (lead.proxima_acao ?? '') && salvar({ proxima_acao: e.target.value.trim() || null })} /></label>
               <label className="flex flex-col gap-1"><span className="rotulo">Quando</span>

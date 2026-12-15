@@ -29,7 +29,7 @@ import { Carregando } from './components/ui'
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } } })
 
 function Portao() {
-  const { sessao, carregando, eGestao, papeis, sair } = useAuth()
+  const { sessao, carregando, eGestao, eFinanceiro, papeis, sair } = useAuth()
   if (carregando) return <Carregando />
   if (!sessao) return <Entrar />
   if (!eGestao && (papeis.includes('aluno') || papeis.includes('mentorado'))) return <Routes><Route path="/*" element={<AreaAluno />} /></Routes>
@@ -55,7 +55,7 @@ function Portao() {
         <Route path="leads" element={<Leads />} />
         <Route path="funis" element={<Funis />} />
         <Route path="diagnosticos/:id" element={<DiagnosticoLeitura />} />
-        <Route path="financeiro" element={<Financeiro />} />
+        <Route path="financeiro" element={eFinanceiro ? <Financeiro /> : <Inicio />} />
         <Route path="agenda" element={<EmBreve secao="agenda" />} />
         <Route path="reunioes" element={<Reunioes />} />
         <Route path="documentos" element={<Documentos />} />

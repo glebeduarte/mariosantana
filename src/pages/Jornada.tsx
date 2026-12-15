@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
 import { useEtapas, usePerfis, mapaPor } from '@/lib/dados'
 import type { EtapaItem, Mentorado, Observacao, OnboardingItem, Parcela, Sessao } from '@/lib/tipos'
 import { dataCurta, diasAte, dinheiro } from '@/lib/util'
@@ -20,6 +21,7 @@ const TIPO: Record<string, { nome: string; cls: string }> = {
 export default function Jornada() {
   const { id } = useParams()
   const qc = useQueryClient()
+  const { eFinanceiro } = useAuth()
   const { data: etapas } = useEtapas()
   const { data: perfis } = usePerfis()
   const mPerfis = mapaPor(perfis)
@@ -160,7 +162,7 @@ export default function Jornada() {
             ))}
           </Bloco>
 
-          <Bloco titulo="Financeiro" direita={data.parcelas.length ? `${pagas} de ${fin.vivas.length} pagas` : undefined}>
+          {eFinanceiro && <Bloco titulo="Financeiro" direita={data.parcelas.length ? `${pagas} de ${fin.vivas.length} pagas` : undefined}>
             {fin.vivas.length === 0 ? (
               <p className="text-[13px] text-cinza">Nenhuma negociação cadastrada. Defina valor, entrada, parcelas e formas de pagamento.</p>
             ) : (
@@ -182,7 +184,7 @@ export default function Jornada() {
               </>
             )}
             <button className="btn-secundario mt-3 self-start" onClick={() => setFinAberto(true)}><Icone nome="financeiro" tamanho={15} />Configurar financeiro</button>
-          </Bloco>
+          </Bloco>}
 
           <Bloco titulo="Observações do mentor">
             <label htmlFor="obs" className="sr-only">Nova observação</label>
@@ -197,7 +199,7 @@ export default function Jornada() {
           </Bloco>
         </aside>
       </div>
-      {finAberto && <FinanceiroMentorado mentoradoId={id!} nome={m.nome} fechar={() => setFinAberto(false)} />}
+      {eFinanceiro && finAberto && <FinanceiroMentorado mentoradoId={id!} nome={m.nome} fechar={() => setFinAberto(false)} />}
     </>
   )
 }

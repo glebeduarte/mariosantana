@@ -57,9 +57,10 @@ function useContagens() {
 }
 
 export default function Shell() {
-  const { perfil, papeis, sair } = useAuth()
+  const { perfil, papeis, sair, eFinanceiro } = useAuth()
   const { data: frentes } = useFrentes()
   const { data: c } = useContagens()
+  const grupos = GRUPOS.map(g => ({ ...g, itens: g.itens.filter(it => eFinanceiro || it.to !== '/financeiro') }))
   const [aberto, setAberto] = useState(false)
   const loc = useLocation()
   const secao = loc.pathname.split('/')[1] ?? ''
@@ -73,7 +74,7 @@ export default function Shell() {
         <span className="flex flex-col leading-tight"><b className="text-[15px]">Mário Santana</b><span className="text-xs text-cinza">Painel do negócio</span></span>
       </Link>
 
-      {GRUPOS.map(g => (
+      {grupos.map(g => (
         <div key={g.nome} className="flex flex-col gap-0.5">
           <span className="px-3 pb-1.5 text-xs font-medium text-[#8A887F]">{g.nome}</span>
           {g.itens.map(it => {

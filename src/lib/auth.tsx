@@ -9,10 +9,12 @@ interface Ctx {
   papeis: Papel[]
   carregando: boolean
   eGestao: boolean
+  /** Vê valores e a visão financeira (contratos, parcelas, vendas). Só admin e mentor; o papel equipe não vê. */
+  eFinanceiro: boolean
   sair: () => Promise<void>
 }
 
-const AuthCtx = createContext<Ctx>({ sessao: null, perfil: null, papeis: [], carregando: true, eGestao: false, sair: async () => {} })
+const AuthCtx = createContext<Ctx>({ sessao: null, perfil: null, papeis: [], carregando: true, eGestao: false, eFinanceiro: false, sair: async () => {} })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null)
@@ -41,8 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [sessao])
 
   const eGestao = papeis.some(p => p === 'admin' || p === 'mentor' || p === 'equipe')
+  const eFinanceiro = papeis.some(p => p === 'admin' || p === 'mentor')
   return (
-    <AuthCtx.Provider value={{ sessao, perfil, papeis, carregando, eGestao, sair: async () => { await supabase.auth.signOut() } }}>
+    <AuthCtx.Provider value={{ sessao, perfil, papeis, carregando, eGestao, eFinanceiro, sair: async () => { await supabase.auth.signOut() } }}>
       {children}
     </AuthCtx.Provider>
   )
