@@ -7,6 +7,7 @@ import { useEtapas, usePerfis, mapaPor } from '@/lib/dados'
 import type { EtapaItem, Mentorado, Observacao, OnboardingItem, Parcela, Sessao } from '@/lib/tipos'
 import { dataCurta, diasAte, dinheiro } from '@/lib/util'
 import { Avatar, Carregando, Erro, Vazio } from '@/components/ui'
+import { AVISO_PASTA, ePasta, recusarPasta } from '@/lib/membros'
 import Icone from '@/components/Icone'
 import type { Cadastro } from '@/pages/Perfil'
 import FinanceiroMentorado, { MEIOS, corParcela, resumoFin, type ParcelaX } from '@/components/FinanceiroMentorado'
@@ -264,6 +265,7 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
     e.preventDefault()
     const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) || '').trim() || null
     const quando = v('data')
+    if (ePasta(v('link'))) { setErro(AVISO_PASTA); return }
     const { error } = await supabase.from('sessoes').insert({ mentorado_id: mentoradoId, titulo: v('titulo') ?? 'Mentoria individual',
       data: quando ? new Date(quando).toISOString() : null, link_reuniao: v('link'), notas: v('notas'), status: quando ? 'agendada' : 'a_agendar' })
     if (error) { setErro(error.message); return }
@@ -322,7 +324,7 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
                   </div>
                   <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião ou da gravação</span>
                     <div className="flex gap-2">
-                      <input id={`ss-l-${s.id}`} type="url" className="campo flex-1" placeholder="https://meet.google.com/..." defaultValue={s.link_reuniao ?? ''} onBlur={e => e.target.value !== (s.link_reuniao ?? '') && salvar(s, { link_reuniao: e.target.value.trim() || null })} />
+                      <input id={`ss-l-${s.id}`} type="url" className="campo flex-1" placeholder="https://meet.google.com/..." defaultValue={s.link_reuniao ?? ''} onChange={e => e.target.setCustomValidity('')} onBlur={e => e.target.value !== (s.link_reuniao ?? '') && !recusarPasta(e.target) && salvar(s, { link_reuniao: e.target.value.trim() || null })} />
                       {s.link_reuniao && <a href={s.link_reuniao} target="_blank" rel="noreferrer" className="btn-secundario shrink-0">Abrir</a>}
                     </div></label>
                   <label className="flex flex-col gap-1"><span className="rotulo">Observações da sessão (o mentorado vê)</span>
@@ -343,7 +345,7 @@ function Sessoes({ mentoradoId, sessoes, recarregar }: { mentoradoId: string; se
         <form onSubmit={criar} className="mt-2 flex flex-col gap-2.5 rounded-lg border border-dashed border-[#CFCBC0] p-3">
           <label className="flex flex-col gap-1"><span className="rotulo">Título</span><input id="ns-titulo" name="titulo" className="campo" placeholder="Mentoria individual" autoFocus /></label>
           <label className="flex flex-col gap-1"><span className="rotulo">Data e hora</span><input id="ns-data" name="data" type="datetime-local" className="campo" /></label>
-          <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião ou da gravação</span><input id="ns-link" name="link" type="url" className="campo" placeholder="https://meet.google.com/..." /></label>
+          <label className="flex flex-col gap-1"><span className="rotulo">Link da reunião ou da gravação</span><input id="ns-link" name="link" type="url" className="campo" placeholder="https://meet.google.com/..." onChange={e => e.target.setCustomValidity('')} onBlur={e => recusarPasta(e.target)} /></label>
           <label className="flex flex-col gap-1"><span className="rotulo">Anotações</span><textarea id="ns-notas" name="notas" rows={3} className="rounded-lg border border-[#DCDAD3] bg-white p-2.5 text-[14px] outline-none focus:border-tinta" placeholder="Pauta ou observações" /></label>
           <div className="flex gap-2"><button className="btn-primario">Adicionar sessão</button><button type="button" className="btn-secundario" onClick={() => setNova(false)}>Cancelar</button></div>
         </form>

@@ -12,6 +12,18 @@ export interface Aluno { id: string; user_id: string | null; email: string | nul
 export interface Matricula { id: string; aluno_id: string; curso_id: string; criada_em: string; expira_em: string | null }
 
 /** Converte links do Google Drive e do YouTube em endereço que pode ser exibido dentro da página. */
+/** Link de pasta (Drive, Dropbox, OneDrive). A plataforma só aceita links de arquivo individual; o banco recusa pastas. */
+export const RE_PASTA = /(drive\.google\.com\/(drive\/)?(u\/\d+\/)?folders\/|drive\.google\.com\/embeddedfolderview|drive\.google\.com\/drive\/(u\/\d+\/)?(my-drive|shared-with-me)|dropbox\.com\/(scl\/fo|sh)\/|onedrive\.live\.com\/.*[?&]id=.*folder|1drv\.ms\/f\/)/i
+export const AVISO_PASTA = 'Este é um link de pasta. Use o link do arquivo individual (no Drive: abra o vídeo, Compartilhar, Copiar link).'
+export function ePasta(url: string | null | undefined) { return !!url && RE_PASTA.test(url) }
+/** Marca o campo como inválido e mostra o aviso quando o link é de pasta. Devolve true se for pasta. */
+export function recusarPasta(campo: HTMLInputElement) {
+  const pasta = ePasta(campo.value)
+  campo.setCustomValidity(pasta ? AVISO_PASTA : '')
+  if (pasta) campo.reportValidity()
+  return pasta
+}
+
 export function urlIncorporavel(url: string | null) {
   if (!url) return null
   const drive = url.match(/drive\.google\.com\/file\/d\/([^/]+)/)

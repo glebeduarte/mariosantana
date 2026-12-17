@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Aula, Curso, Modulo } from '@/lib/membros'
+import { recusarPasta } from '@/lib/membros'
 import { Carregando, Erro, Pilula } from '@/components/ui'
 
 export default function CursoEditor() {
@@ -121,9 +122,9 @@ export default function CursoEditor() {
                         <select id={`a-tp-${a.id}`} className="campo" defaultValue={a.video_tipo} onChange={e => salvarAula(a, { video_tipo: e.target.value })}>
                           <option value="url">Vídeo (Drive, YouTube, Vimeo)</option><option value="pdf">PDF</option><option value="none">Texto ou link</option></select></label>
                       <label className="flex flex-col gap-1 md:col-span-2"><span className="rotulo">Link do vídeo</span>
-                        <input id={`a-v-${a.id}`} className="campo" defaultValue={a.video_url ?? ''} onBlur={e => salvarAula(a, { video_url: e.target.value || null })} /></label>
+                        <input id={`a-v-${a.id}`} className="campo" defaultValue={a.video_url ?? ''} onChange={e => e.target.setCustomValidity('')} onBlur={e => { if (!recusarPasta(e.target)) salvarAula(a, { video_url: e.target.value || null }) }} /></label>
                       <label className="flex flex-col gap-1 md:col-span-2"><span className="rotulo">Link do PDF</span>
-                        <input id={`a-p-${a.id}`} className="campo" defaultValue={a.pdf_url ?? ''} onBlur={e => salvarAula(a, { pdf_url: e.target.value || null })} /></label>
+                        <input id={`a-p-${a.id}`} className="campo" defaultValue={a.pdf_url ?? ''} onChange={e => e.target.setCustomValidity('')} onBlur={e => { if (!recusarPasta(e.target)) salvarAula(a, { pdf_url: e.target.value || null }) }} /></label>
                       <label className="flex flex-col gap-1 md:col-span-2"><span className="rotulo">Descrição</span>
                         <textarea id={`a-d-${a.id}`} rows={3} className="rounded-lg border border-[#DCDAD3] bg-white p-2 outline-none focus:border-tinta" defaultValue={a.descricao ?? ''} onBlur={e => salvarAula(a, { descricao: e.target.value || null })} /></label>
                     </div>
