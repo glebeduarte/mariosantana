@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/lib/auth'
 import { useFrentes } from '@/lib/dados'
@@ -57,7 +57,8 @@ function useContagens() {
 }
 
 export default function Shell() {
-  const { perfil, papeis, sair, eFinanceiro } = useAuth()
+  const { perfil, papeis, sair, eFinanceiro, setModoAluno } = useAuth()
+  const nav = useNavigate()
   const { data: frentes } = useFrentes()
   const { data: c } = useContagens()
   const grupos = GRUPOS.map(g => ({ ...g, itens: g.itens.filter(it => eFinanceiro || it.to !== '/financeiro') }))
@@ -108,6 +109,11 @@ export default function Shell() {
             <Icone nome="equipe" className="text-[#8A887F]" /><span>Equipe e acessos</span>
           </NavLink>
         )}
+        <button onClick={() => { fechar(); setModoAluno(true); nav('/') }}
+          className="faixa-ouro flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-white shadow-[0_8px_18px_-10px_rgba(122,94,30,0.8)] transition hover:brightness-110">
+          <Icone nome="grade" className="text-[#E8CC8C]" />
+          <span className="flex flex-col leading-tight"><b className="text-[14px]">Acessar como aluno</b><span className="text-[12px] text-white/65">Seus cursos e seu progresso</span></span>
+        </button>
         <div className="flex items-center gap-2.5 rounded-xl bg-white p-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-ouro-claro text-xs font-bold text-ouro-escuro">{(perfil?.nome ?? '?').slice(0, 2).toUpperCase()}</span>
           <div className="flex min-w-0 flex-1 flex-col"><span className="truncate font-semibold">{perfil?.nome}</span><span className="truncate text-xs capitalize text-cinza">{papeis.join(', ') || 'sem papel'}</span></div>

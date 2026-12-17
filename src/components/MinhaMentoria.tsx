@@ -21,7 +21,7 @@ export default function MinhaMentoria({ mentoradoId, previa = false }: { mentora
   const { data, isLoading } = useQuery({
     queryKey: chave,
     queryFn: async () => {
-      const mq = mentoradoId ? supabase.from('mentorados').select('*').eq('id', mentoradoId).maybeSingle() : supabase.from('mentorados').select('*').limit(1).maybeSingle()
+      const mq = mentoradoId ? supabase.from('mentorados').select('*').eq('id', mentoradoId).maybeSingle() : supabase.from('mentorados').select('*').eq('perfil_id', (await supabase.auth.getUser()).data.user?.id ?? '').maybeSingle()
       const m = (await mq).data as Mentorado | null
       if (!m) return null
       const [pl, e, i, p, oi, onb, s, pa, c] = await Promise.all([
