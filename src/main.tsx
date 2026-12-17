@@ -9,6 +9,7 @@ import Entrar from './pages/Entrar'
 import Inicio from './pages/Inicio'
 import Tarefas from './pages/Tarefas'
 import Mentorados from './pages/Mentorados'
+import ListaAlunos from './pages/Alunos'
 import Jornada from './pages/Jornada'
 import Leads from './pages/Leads'
 import Financeiro from './pages/Financeiro'
@@ -60,6 +61,7 @@ function Portao() {
         <Route path="agenda" element={<EmBreve secao="agenda" />} />
         <Route path="reunioes" element={<Reunioes />} />
         <Route path="documentos" element={<Documentos />} />
+        <Route path="alunos" element={<ListaAlunos />} />
         <Route path="membros" element={<Membros />} />
         <Route path="membros/curso/:id" element={<CursoEditor />} />
         <Route path="equipe" element={<Equipe />} />

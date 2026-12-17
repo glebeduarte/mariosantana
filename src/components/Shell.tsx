@@ -21,6 +21,7 @@ const GRUPOS: { nome: string; itens: Item[] }[] = [
   ] },
   { nome: 'Mentoria', itens: [
     { to: '/mentorados', nome: 'Mentorados', icone: 'mentorados' },
+    { to: '/alunos', nome: 'Alunos', icone: 'equipe' },
     { to: '/membros', nome: 'Área de membros', icone: 'membros' },
     { to: '/vitrine', nome: 'Ver vitrine do aluno', icone: 'grade' },
     { to: '/visao-mentorado', nome: 'Ver área do mentorado', icone: 'mentorados' },
@@ -33,7 +34,7 @@ const GRUPOS: { nome: string; itens: Item[] }[] = [
 ]
 
 const TITULOS: Record<string, string> = {
-  '': 'Início', tarefas: 'Tarefas', agenda: 'Agenda', reunioes: 'Reuniões', documentos: 'Documentos', mentorados: 'Mentorados',
+  '': 'Início', tarefas: 'Tarefas', agenda: 'Agenda', reunioes: 'Reuniões', documentos: 'Documentos', mentorados: 'Mentorados', alunos: 'Alunos',
   membros: 'Área de membros', leads: 'Leads', funis: 'Funis', financeiro: 'Financeiro', equipe: 'Equipe e acessos',
 }
 
