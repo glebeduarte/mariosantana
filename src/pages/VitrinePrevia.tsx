@@ -48,7 +48,7 @@ export default function VitrinePrevia() {
       <header className="sticky top-0 z-40 flex h-[72px] items-center justify-between gap-4 bg-gradient-to-b from-[#0E0D0B] via-[#0E0D0B]/80 to-transparent px-5 lg:px-12">
         <Link to={`/vitrine${q}`} className="font-marca text-[22px] font-semibold text-white">Método <span className="texto-ouro">Mário Santana</span></Link>
         <nav aria-label="Área de membros (prévia)" className="flex items-center gap-6 text-[14px]">
-          <Link to={`/vitrine${q}`} className="font-semibold text-white">Início</Link>
+          <Link to={`/vitrine${q}`} className="font-semibold text-white">Vitrine</Link>
           <span className="hidden items-center gap-2 text-white/70 sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#E8CC8C] to-[#9A7A30] text-xs font-bold text-[#1F1D18]">{(atual?.nome ?? '?').slice(0, 2).toUpperCase()}</span>{atual?.nome.split(' ')[0]}</span>
         </nav>
       </header>

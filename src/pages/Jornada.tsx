@@ -8,6 +8,7 @@ import type { EtapaItem, Mentorado, Observacao, OnboardingItem, Parcela, Sessao 
 import { dataCurta, diasAte, dinheiro } from '@/lib/util'
 import { Avatar, Carregando, Erro, Vazio } from '@/components/ui'
 import Icone from '@/components/Icone'
+import type { Cadastro } from '@/pages/Perfil'
 import FinanceiroMentorado, { MEIOS, corParcela, resumoFin, type ParcelaX } from '@/components/FinanceiroMentorado'
 
 const TIPO: Record<string, { nome: string; cls: string }> = {
@@ -44,7 +45,8 @@ export default function Jornada() {
       ])
       const dg = await supabase.from('diagnosticos').select('id').eq('mentorado_id', id!).order('criado_em', { ascending: false }).limit(1).maybeSingle()
       if (m.error) throw m.error
-      return {
+      const cad = m.data?.perfil_id ? (await supabase.from('cadastros').select('*').eq('user_id', m.data.perfil_id).maybeSingle()).data as Cadastro | null : null
+      return { cad,
         m: m.data as Mentorado, itens: (itens.data ?? []) as EtapaItem[], prog: new Set((prog.data ?? []).map(x => x.item_id as string)),
         oi: (oi.data ?? []) as OnboardingItem[], onb: new Set((onb.data ?? []).map(x => x.item_id as string)),
         sessoes: (s.data ?? []) as Sessao[], obs: (o.data ?? []) as Observacao[], parcelas: (p.data ?? []) as Parcela[], diagId: dg.data?.id as string | undefined,
@@ -160,6 +162,21 @@ export default function Jornada() {
                 <span className="text-xs text-cinza">{i.responsavel_padrao}</span>
               </label>
             ))}
+          </Bloco>
+
+          <Bloco titulo="Cadastro" direita={data.cad?.atualizado_em ? `atualizado em ${dataCurta(data.cad.atualizado_em.slice(0, 10))}` : undefined}>
+            {!data.cad ? (
+              <p className="text-[13px] text-cinza">{m.perfil_id ? 'O mentorado ainda não preencheu o Perfil na área de membros.' : 'Sem acesso criado ainda. O cadastro aparece aqui depois que ele preencher o Perfil.'}</p>
+            ) : (
+              <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 text-[13px]">
+                {([
+                  ['Nome', data.cad.nome_completo], ['Chamar de', data.cad.nome_preferido], ['Nascimento', data.cad.data_nascimento ? dataCurta(data.cad.data_nascimento) : null],
+                  ['CPF', data.cad.cpf], ['WhatsApp', data.cad.telefone], ['Instagram', data.cad.instagram],
+                  ['Clínica', data.cad.clinica], ['CRO', data.cad.cro ? `${data.cad.cro}${data.cad.cro_uf ? `/${data.cad.cro_uf}` : ''}` : null],
+                  ['Endereço', [[data.cad.logradouro, data.cad.numero].filter(Boolean).join(', '), data.cad.complemento, data.cad.bairro, [data.cad.cidade, data.cad.uf].filter(Boolean).join('/'), data.cad.cep].filter(Boolean).join(' · ') || null],
+                ] as [string, string | null][]).filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="text-cinza">{k}</dt><dd className="break-words">{v}</dd></div>)}
+              </dl>
+            )}
           </Bloco>
 
           {eFinanceiro && <Bloco titulo="Financeiro" direita={data.parcelas.length ? `${pagas} de ${fin.vivas.length} pagas` : undefined}>

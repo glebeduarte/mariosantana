@@ -51,7 +51,7 @@ export default function MinhaMentoria({ mentoradoId, previa = false }: { mentora
     <div className="mx-auto max-w-[640px] px-5 py-20 text-center">
       <h1 className="font-marca text-[32px] font-semibold text-white">Sua mentoria ainda não foi vinculada a este acesso.</h1>
       <p className="mt-3 text-white/60">Fale com a equipe do Dr. Mário para conferir se o e-mail do cadastro é o mesmo deste login.</p>
-      <Link to="/cursos" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-[#E8CC8C] to-[#B8913F] px-6 py-3 font-semibold text-[#1F1D18]">Ver os cursos</Link>
+      <Link to="/" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-[#E8CC8C] to-[#B8913F] px-6 py-3 font-semibold text-[#1F1D18]">Ver os cursos</Link>
     </div>
   )
 
@@ -221,7 +221,7 @@ export default function MinhaMentoria({ mentoradoId, previa = false }: { mentora
             </section>
           )}
 
-          <Link to={previa ? '#' : '/cursos'} className={`${cartao} group flex items-center gap-4 p-5 transition hover:bg-white/[0.07]`}>
+          <Link to={previa ? '#' : '/'} className={`${cartao} group flex items-center gap-4 p-5 transition hover:bg-white/[0.07]`}>
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#E8CC8C] to-[#9A7A30] text-[#1F1D18]">▶</span>
             <span className="flex flex-col"><b className="text-[15px]">Aulas e materiais</b><span className="text-[13px] text-white/55">Continue de onde parou nos cursos do método</span></span>
             <span className="ml-auto text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white">›</span>

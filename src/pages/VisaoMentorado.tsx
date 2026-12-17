@@ -26,7 +26,7 @@ export default function VisaoMentorado() {
       </div>
       <header className="flex h-[72px] items-center px-5 lg:px-8">
         <span className="font-marca text-[22px] font-semibold text-white">Método <span className="texto-ouro">Mário Santana</span></span>
-        <nav className="ml-auto flex gap-6 text-[14px]"><span className="font-semibold text-white">Minha mentoria</span><span className="text-white/60">Cursos</span></nav>
+        <nav className="ml-8 hidden gap-6 text-[14px] md:flex"><span className="text-white/60">Vitrine</span><span className="font-semibold text-white">Minha Jornada</span><span className="text-white/60">Perfil</span></nav>
       </header>
       {id ? <MinhaMentoria key={id} mentoradoId={id} previa /> : <p className="p-10 text-center text-white/60">Nenhum mentorado cadastrado.</p>}
     </div>
